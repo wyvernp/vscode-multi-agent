@@ -1,0 +1,142 @@
+{
+  "name": "vscode-multi-agent",
+  "displayName": "Multi-Agent Pipeline",
+  "description": "Two Copilot models discuss and agree on a plan, then code it, then review it — all in one chat response.",
+  "version": "0.1.0",
+  "publisher": "your-publisher-id",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "AI",
+    "Chat"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "multi-agent.pipeline",
+        "fullName": "Code & Review Pipeline",
+        "name": "pipeline",
+        "description": "Two models discuss a plan, code it, then review it",
+        "isSticky": true,
+        "commands": [
+          {
+            "name": "plan",
+            "description": "Discuss and produce an implementation plan only"
+          },
+          {
+            "name": "code",
+            "description": "Skip discussion — code directly, then review"
+          },
+          {
+            "name": "review",
+            "description": "Review existing code from the editor or selection"
+          },
+          {
+            "name": "setup",
+            "description": "Configure pipeline models, stages, and options"
+          }
+        ],
+        "disambiguation": [
+          {
+            "category": "pipeline",
+            "description": "Multi-agent workflow: discuss, implement, and review code",
+            "examples": [
+              "implement and review a login system",
+              "plan and code a REST API",
+              "write code with automatic review",
+              "discuss the approach then implement it",
+              "build and review a feature"
+            ]
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "pipeline.setup",
+        "title": "Pipeline: Configure"
+      },
+      {
+        "command": "pipeline.toggleDiscussion",
+        "title": "Pipeline: Toggle Discussion"
+      },
+      {
+        "command": "pipeline.resetConfig",
+        "title": "Pipeline: Reset Configuration"
+      }
+    ],
+    "configuration": {
+      "title": "Multi-Agent Pipeline",
+      "properties": {
+        "pipeline.discussionModelA": {
+          "type": "string",
+          "default": "gpt-4o",
+          "description": "Copilot model family for the first discussion participant (Architect). Use /setup to see all available models."
+        },
+        "pipeline.discussionModelB": {
+          "type": "string",
+          "default": "claude-3.5-sonnet",
+          "description": "Copilot model family for the second discussion participant (Engineer). Use /setup to see all available models."
+        },
+        "pipeline.codingModel": {
+          "type": "string",
+          "default": "gpt-4o",
+          "description": "Copilot model family for the coding agent. Use /setup to see all available models."
+        },
+        "pipeline.reviewModel": {
+          "type": "string",
+          "default": "o1",
+          "description": "Copilot model family for the review agent. Use /setup to see all available models."
+        },
+        "pipeline.discussionRounds": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 10,
+          "description": "Maximum number of back-and-forth rounds during the discussion phase. Models may reach consensus earlier."
+        },
+        "pipeline.autoReview": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically run the review agent after coding completes."
+        },
+        "pipeline.reviewFocus": {
+          "type": "array",
+          "default": [
+            "quality",
+            "security",
+            "performance",
+            "testing"
+          ],
+          "items": {
+            "type": "string",
+            "enum": [
+              "quality",
+              "security",
+              "performance",
+              "testing"
+            ]
+          },
+          "uniqueItems": true,
+          "description": "Review categories to evaluate."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.js --production",
+    "watch": "node esbuild.js --watch",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.100.0",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.4.0"
+  }
+}
